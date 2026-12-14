@@ -46,7 +46,8 @@
 //                スクリプト経由でどこからでも）、ホーム段=⌘1..5（ピン/タブ）
 //
 // 旧 FUNCTION(1)・旧 MOUSE(4)・旧 Sym_Num(7) は到達不能または統合により削除。
-// 矢印クラスタも削除（実測で Ctrl+IKJL(Karabiner) しか使われていない）。
+// 矢印クラスタも削除（Ctrl+IJKL/UO/N・Ctrl+⌘+UO/JL は default_layer の
+// mod-morph としてファームウェアに内蔵し、Karabiner 依存を解消・2026-12-14）。
 // ─────────────────────────────────────────────────────────
 
 &mt {
@@ -230,6 +231,88 @@
             tap-ms = <20>;
             label = "NEW_BEHAVIOR";
         };
+
+        // ── Karabiner 脱却用 mod-morph（2026-12-14）──────────────
+        // Left Ctrl + I/J/K/L -> 矢印、U/O -> Home/End、N -> Ctrl+K
+        // Left Ctrl + Cmd + U/O -> Cmd+Shift+←/→、J/L -> Shift+←/→
+        // keep-mods 省略(=0) で mods 指定修飾のみ剥がし、Shift/Option 等は透過する。
+        // ──────────────────────────────────────────────────────
+        mm_ctrl_i: mm_ctrl_i {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp I>, <&kp UP_ARROW>;
+            mods = <(MOD_LCTL)>;
+        };
+
+        mm_ctrl_k: mm_ctrl_k {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp K>, <&kp DOWN_ARROW>;
+            mods = <(MOD_LCTL)>;
+        };
+
+        mm_ctrl_n: mm_ctrl_n {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N>, <&kp LC(K)>;
+            mods = <(MOD_LCTL)>;
+        };
+
+        mm_cmd_u: mm_cmd_u {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp HOME>, <&kp LG(LS(LEFT_ARROW))>;
+            mods = <(MOD_LGUI | MOD_RGUI)>;
+        };
+
+        mm_ctrl_u: mm_ctrl_u {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp U>, <&mm_cmd_u>;
+            mods = <(MOD_LCTL)>;
+        };
+
+        mm_cmd_o: mm_cmd_o {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp END>, <&kp LG(LS(RIGHT_ARROW))>;
+            mods = <(MOD_LGUI | MOD_RGUI)>;
+        };
+
+        mm_ctrl_o: mm_ctrl_o {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp O>, <&mm_cmd_o>;
+            mods = <(MOD_LCTL)>;
+        };
+
+        mm_cmd_j: mm_cmd_j {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LEFT_ARROW>, <&kp LS(LEFT_ARROW)>;
+            mods = <(MOD_LGUI | MOD_RGUI)>;
+        };
+
+        mm_ctrl_j: mm_ctrl_j {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp J>, <&mm_cmd_j>;
+            mods = <(MOD_LCTL)>;
+        };
+
+        mm_cmd_l: mm_cmd_l {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RIGHT_ARROW>, <&kp LS(RIGHT_ARROW)>;
+            mods = <(MOD_LGUI | MOD_RGUI)>;
+        };
+
+        mm_ctrl_l: mm_ctrl_l {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp L>, <&mm_cmd_l>;
+            mods = <(MOD_LCTL)>;
+        };
     };
 
     keymap {
@@ -237,10 +320,10 @@
 
         default_layer {
             bindings = <
-&lt 4 Q                    &kp W         &kp E         &kp R                                 &kp T                                     &kp Y                    &kp U  &kp I     &kp O     &kp P
-&mt LEFT_CONTROL A         &kp S         &kp D         &kp F                                 &kp G        &mkp MB3        &kp MINUS    &kp H                    &kp J  &kp K     &kp L     &lt 3 ENTER
-&mt_z_custom LEFT_SHIFT Z  &kp X         &kp C         &kp V                                 &kp B        &kp PERIOD      &kp COMMA    &kp N                    &kp M  &mkp MB1  &mkp MB2  &kp BACKSPACE
-&kp RIGHT_SHIFT            &kp LEFT_WIN  &kp LEFT_ALT  &mt_comand_custom LEFT_COMMAND LANG2  &lt 1 SPACE  &lt 5 TAB       &lt 2 SPACE  &mt RIGHT_COMMAND LANG1                             &kp ESC
+&lt 4 Q                    &kp W         &kp E         &kp R                                 &kp T                                     &kp Y                    &mm_ctrl_u  &mm_ctrl_i  &mm_ctrl_o  &kp P
+&mt LEFT_CONTROL A         &kp S         &kp D         &kp F                                 &kp G        &mkp MB3        &kp MINUS    &kp H                    &mm_ctrl_j  &mm_ctrl_k  &mm_ctrl_l  &lt 3 ENTER
+&mt_z_custom LEFT_SHIFT Z  &kp X         &kp C         &kp V                                 &kp B        &kp PERIOD      &kp COMMA    &mm_ctrl_n               &kp M       &mkp MB1    &mkp MB2    &kp BACKSPACE
+&kp RIGHT_SHIFT            &kp LEFT_WIN  &kp LEFT_ALT  &mt_comand_custom LEFT_COMMAND LANG2  &lt 1 SPACE  &lt 5 TAB       &lt 2 SPACE  &mt RIGHT_COMMAND LANG1                                      &kp ESC
             >;
 
             sensor-bindings = <&scroll_up_down>;
